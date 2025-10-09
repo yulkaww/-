@@ -23,18 +23,15 @@ class ImageBot:
     def compression(self,  image_bytes: bytes):
         image = Image.open(io.BytesIO(image_bytes))
         width, height = image.size
-        new_image = Image.new("RGB", (width // 2 + 1, height // 2 + 1), color="white")
-        flag = True
+        new_image = Image.new("RGB", (width * 2, height * 2), color=("black"))
         try:
-            for py in range(height - 1):
-                for px in range(width - 1):
-                    i = image.getpixel((px, py))
-                    if flag:
-                        new_image.putpixel((px//2, py//2), i)
-                        flag = False
-                        continue
-                    if not flag:
-                        flag = True
+            for py in range(0, height * 2 - 1, 2):
+                for px in range(0, width * 2 - 1, 2):
+                    i = image.getpixel((px//2, py//2))
+                    new_image.putpixel((px, py), i)
+                    new_image.putpixel((px, py+1), i)
+                    new_image.putpixel((px+1, py), i)
+                    new_image.putpixel((px+1, py+1), i)
             output = io.BytesIO()
             new_image.save(output, format='JPEG')
             return output.getvalue()
